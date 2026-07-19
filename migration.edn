@@ -1,0 +1,1 @@
+{:schema "etzhayyim.migration/v1" :source {:repository "etzhayyim/root" :revision "e9aea925fc4462c3e3d1613b588c2ff2dac27c0e" :path "60-apps/etzhayyim-project-apps" :tree "eb94b7cf8d84771cd9bd0e52cc2741c3504e1e82" :tracked-files 40 :bytes 745961} :destination {:repository "etzhayyim/com-etzhayyim-app-apps"} :identity {:allowed-additions ["README.edn" "migration.edn"]}}
