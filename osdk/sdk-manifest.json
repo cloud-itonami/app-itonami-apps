@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-apps-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiApps",
+  "ontologySha256": "490ce5ed180ca6dd768b1c0e879f2c04e8af9fe4e8e6691b8346ec4a639c2c47",
+  "ontologyMetadataSha256": "c863200c1225336f3be320d0182e9af016ca81cf68d176ba7cef54bb55463eae",
+  "sdkTreeSha256": "a1469f431a711be6eb7a53bc3790acf946750dbcc14a40bb73baedce964b6f1c",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "b9d8821f32c5e9f217065623a57edc110abb44c98c23283f61b215cb06584de8"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "794404e32aeee35e4edb564e15015fc9269dce8dd58591ae45e0d42b2976bba0"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "e7a4d8a2c1df955ea94e6c42d551225c4f0f6f06540d183a1bee118e49a52e15"
+    },
+    {
+      "path": "sdk/ontology/actions/assembleDesktopBundle.ts",
+      "sha256": "02eccbd6be280a0294d4bef78ac69b941ed85dd698f4284f0d1c0ee083e2c11a"
+    },
+    {
+      "path": "sdk/ontology/actions/compileWasmArtifact.ts",
+      "sha256": "210bea8acbf8e35e657684af435550d5dff32e3877869dfe2b0d40de82196dd6"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteSvelteFrontend.ts",
+      "sha256": "682a6bdd37dc64dc64850f0610428333149218ab87b0f918483822e98e4b3404"
+    },
+    {
+      "path": "sdk/ontology/actions/provisionDeploymentTarget.ts",
+      "sha256": "0f599d1d2b6ed54cc8ad7599c482759ddf323a1b5e147d3da9a8fd6f3b6e0fc7"
+    },
+    {
+      "path": "sdk/ontology/actions/registerAppModule.ts",
+      "sha256": "b8ecaac8e126402095d4d57b24ec183564bc63a8f303df7df6b7cd39f31a4ec5"
+    },
+    {
+      "path": "sdk/ontology/actions/validateKotodamaArtifact.ts",
+      "sha256": "916635347d8c3dede0dfab0d47c67dabd31d257706734189dc90c4c6eef6d14b"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "5d49f249363602cb245f87a7671b3669e86b8acf4b4d76332d0d04b81bd114d2"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "6c337cf9fe0a348f70bdee1d58e7dc02faa26282f43bf087cb90e021e58e5e6d"
+    },
+    {
+      "path": "sdk/ontology/objects/AppModule.ts",
+      "sha256": "a74600e4c31a22f5390093b6d7e7093014f46eecf2d2651a55b58b75fa45571e"
+    },
+    {
+      "path": "sdk/ontology/objects/DeploymentTarget.ts",
+      "sha256": "c1174aecc91267229074fe4a10ffd54755f79e05cdb2777f75d0458ab156786f"
+    },
+    {
+      "path": "sdk/ontology/objects/DesktopBundle.ts",
+      "sha256": "5ff71594877159d579552765c13e1c88e9e3dfd891cc0b6097a91ad14ba3de76"
+    },
+    {
+      "path": "sdk/ontology/objects/KotodamaArtifact.ts",
+      "sha256": "c2d9cc17e3a90fd4e3bfc850d03694a19dc39bd1e242e4e82bf5cddc4f4ac87d"
+    },
+    {
+      "path": "sdk/ontology/objects/SvelteFrontend.ts",
+      "sha256": "e14a435e4d37e2c7a519d5fa39a487cf13ca0f101f37aad13e26093b7a763f3f"
+    },
+    {
+      "path": "sdk/ontology/objects/WasmArtifact.ts",
+      "sha256": "9c74fc8ef670e7bea975a7e25a239c772762473f21e920a3c4959d17732580aa"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
