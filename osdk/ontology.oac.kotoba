@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-apps
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiappsplatform.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-apps")
+  (:iri-base "https://itonami.cloud/ns/itonami-apps-platform#")
+
+  (class :itonami-apps-platform/AppModule
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apps-platform/DomainGovernedArtifact])
+    (:primary-key :itonami-apps-platform/entityId)
+    (:required [:itonami-apps-platform/entityId :itonami-apps-platform/moduleName :itonami-apps-platform/language :itonami-apps-platform/buildSystem :itonami-apps-platform/hasTests :itonami-apps-platform/lastModified])
+    (:invariant "Every AppModule must have a unique entityId and a non-empty moduleName derived from its directory path.")
+    (:meaning "governance"))
+
+  (class :itonami-apps-platform/SvelteFrontend
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apps-platform/DomainGovernedArtifact])
+    (:primary-key :itonami-apps-platform/entityId)
+    (:required [:itonami-apps-platform/entityId :itonami-apps-platform/entryPoint :itonami-apps-platform/rootComponent :itonami-apps-platform/cssFramework :itonami-apps-platform/buildOutputDir :itonami-apps-platform/staticAssetsEnabled])
+    (:invariant "A SvelteFrontend must reference an existing entryPoint file and its rootComponent must be a valid .svelte file.")
+    (:meaning "validation"))
+
+  (class :itonami-apps-platform/WasmArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apps-platform/DomainGovernedArtifact])
+    (:primary-key :itonami-apps-platform/entityId)
+    (:required [:itonami-apps-platform/entityId :itonami-apps-platform/binaryName :itonami-apps-platform/sourceLanguage :itonami-apps-platform/crateName :itonami-apps-platform/guestApiVersion :itonami-apps-platform/compiledAt])
+    (:invariant "A WasmArtifact must declare a sourceLanguage of 'rust' and a valid crateName matching Cargo.toml.")
+    (:meaning "governance"))
+
+  (class :itonami-apps-platform/DesktopBundle
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apps-platform/DomainGovernedArtifact])
+    (:primary-key :itonami-apps-platform/entityId)
+    (:required [:itonami-apps-platform/entityId :itonami-apps-platform/bundleName :itonami-apps-platform/platform :itonami-apps-platform/executablePath :itonami-apps-platform/resourceCount :itonami-apps-platform/builtAt])
+    (:invariant "A DesktopBundle must contain at least one WasmArtifact and a web/index.html entry point.")
+    (:meaning "validation"))
+
+  (class :itonami-apps-platform/KotodamaArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apps-platform/DomainGovernedArtifact])
+    (:primary-key :itonami-apps-platform/entityId)
+    (:required [:itonami-apps-platform/entityId :itonami-apps-platform/artifactPath :itonami-apps-platform/schemaVersion :itonami-apps-platform/conceptCount :itonami-apps-platform/governanceEnabled :itonami-apps-platform/lastValidated])
+    (:invariant "A KotodamaArtifact with governanceEnabled=true must have conceptCount > 0 and a valid schemaVersion.")
+    (:meaning "governance"))
+
+  (class :itonami-apps-platform/DeploymentTarget
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-apps-platform/DomainGovernedArtifact])
+    (:primary-key :itonami-apps-platform/entityId)
+    (:required [:itonami-apps-platform/entityId :itonami-apps-platform/targetName :itonami-apps-platform/targetType :itonami-apps-platform/cdnIdentifier :itonami-apps-platform/healthCheckEnabled :itonami-apps-platform/provisionedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A target environment or CDN endpoint where app modules are deployed for distribution."))
+
+  (relation :itonami-apps-platform/frontendOfModule
+    (:from :itonami-apps-platform/SvelteFrontend)
+    (:to :itonami-apps-platform/AppModule)
+    (:foreign-key :itonami-apps-platform/entityId))
+
+  (relation :itonami-apps-platform/wasmSourceOfModule
+    (:from :itonami-apps-platform/WasmArtifact)
+    (:to :itonami-apps-platform/AppModule)
+    (:foreign-key :itonami-apps-platform/entityId))
+
+  (relation :itonami-apps-platform/kotodamaGovernsModule
+    (:from :itonami-apps-platform/KotodamaArtifact)
+    (:to :itonami-apps-platform/AppModule)
+    (:foreign-key :itonami-apps-platform/entityId))
+
+  (relation :itonami-apps-platform/deployedToTarget
+    (:from :itonami-apps-platform/AppModule)
+    (:to :itonami-apps-platform/DeploymentTarget)
+    (:foreign-key :itonami-apps-platform/entityId))
+
+  (relation :itonami-apps-platform/bundledInDesktop
+    (:from :itonami-apps-platform/WasmArtifact)
+    (:to :itonami-apps-platform/DesktopBundle)
+    (:foreign-key :itonami-apps-platform/entityId))
+
+  (action :itonami-apps-platform/register-app-module
+    (:target :itonami-apps-platform/AppModule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new application module in the Itonami platform ontology with language and build system metadata."))
+
+  (action :itonami-apps-platform/promote-svelte-frontend
+    (:target :itonami-apps-platform/SvelteFrontend)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promotes a Svelte frontend artifact to active status and links it to its parent app module."))
+
+  (action :itonami-apps-platform/compile-wasm-artifact
+    (:target :itonami-apps-platform/WasmArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new WASM compilation event, updating the compiledAt timestamp and guest API version."))
+
+  (action :itonami-apps-platform/assemble-desktop-bundle
+    (:target :itonami-apps-platform/DesktopBundle)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a desktop application bundle by packaging WASM artifacts, web assets, and host configuration."))
+
+  (action :itonami-apps-platform/validate-kotodama-artifact
+    (:target :itonami-apps-platform/KotodamaArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs Kotodama S-form validation against the artifact and updates the lastValidated timestamp."))
+
+  (action :itonami-apps-platform/provision-deployment-target
+    (:target :itonami-apps-platform/DeploymentTarget)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Provisions a new deployment target (CDN or desktop) and enables health monitoring if applicable."))
+
+)
