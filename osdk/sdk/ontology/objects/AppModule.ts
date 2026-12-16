@@ -1,10 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SvelteFrontend } from './SvelteFrontend.js';
 import type { WasmArtifact } from './WasmArtifact.js';
-import type { KotodamaArtifact } from './KotodamaArtifact.js';
-import type { DeploymentTarget } from './DeploymentTarget.js';
+import type { SvelteFrontend } from './SvelteFrontend.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,33 +20,36 @@ import type {
 
 export namespace AppModule {
   export type PropertyKeys =
-    | 'buildSystem'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasTests'
-    | 'language'
-    | 'lastModified'
+    | 'isActive'
     | 'moduleName'
+    | 'moduleVersion'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
+    | 'sourceRepository'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly frontendVariants: $SingleLinkAccessor<SvelteFrontend>;
-    readonly governanceArtifacts: $SingleLinkAccessor<KotodamaArtifact>;
-    readonly target: DeploymentTarget.ObjectSet;
-    readonly wasmArtifacts: $SingleLinkAccessor<WasmArtifact>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly svelteFrontends: SvelteFrontend.ObjectSet;
+    readonly wasmArtifacts: WasmArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildSystem'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildSystem: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,27 +83,45 @@ export namespace AppModule {
     /**
      *   property status: active
      *
-     *   display name: 'HasTests'
+     *   display name: 'IsActive'
      */
-    readonly hasTests: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Language'
-     */
-    readonly language: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastModified'
-     */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ModuleName'
      */
     readonly moduleName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ModuleVersion'
+     */
+    readonly moduleVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRepository'
+     */
+    readonly sourceRepository: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +164,7 @@ export interface AppModule extends $ObjectTypeDefinition {
     strictProps: AppModule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AppModule';
-    description: 'A deployable application module within the Itonami platform, such as the apps-CDN viewer or disk-cleaner utility.';
+    description: 'A registered application module within the Itonami platform, representing a deployable unit of functionality.';
     displayName: 'App Module';
     icon: {
       type: 'blueprint';
@@ -152,16 +173,16 @@ export interface AppModule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      frontendVariants: $ObjectMetadata.Link<SvelteFrontend, false>;
-      governanceArtifacts: $ObjectMetadata.Link<KotodamaArtifact, false>;
-      target: $ObjectMetadata.Link<DeploymentTarget, true>;
-      wasmArtifacts: $ObjectMetadata.Link<WasmArtifact, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      svelteFrontends: $ObjectMetadata.Link<SvelteFrontend, true>;
+      wasmArtifacts: $ObjectMetadata.Link<WasmArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +191,9 @@ export interface AppModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildSystem'
+       *   display name: 'CanonicalTargetId'
        */
-      buildSystem: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,27 +227,45 @@ export interface AppModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasTests'
+       *   display name: 'IsActive'
        */
-      hasTests: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Language'
-       */
-      language: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastModified'
-       */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ModuleName'
        */
       moduleName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ModuleVersion'
+       */
+      moduleVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRepository'
+       */
+      sourceRepository: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

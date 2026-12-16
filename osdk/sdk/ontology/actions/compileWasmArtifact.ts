@@ -11,23 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compileWasmArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    binaryName: {
-      displayName: 'BinaryName';
+    artifactDigest: {
+      displayName: 'ArtifactDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    compiledAt: {
-      displayName: 'CompiledAt';
+    binarySizeBytes: {
+      displayName: 'BinarySizeBytes';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'integer';
     };
-    crateName: {
-      displayName: 'CrateName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    compileTimestamp: {
+      displayName: 'CompileTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,14 +65,26 @@ export namespace compileWasmArtifact {
       nullable: false;
       type: 'string';
     };
-    guestApiVersion: {
-      displayName: 'GuestApiVersion';
+    isOptimized: {
+      displayName: 'IsOptimized';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    sourceLanguage: {
-      displayName: 'SourceLanguage';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rustToolchainVersion: {
+      displayName: 'RustToolchainVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,14 +104,16 @@ export namespace compileWasmArtifact {
   };
 
   /**
-   * Records a new WASM compilation event, updating the compiledAt timestamp and guest API version.
+   * Triggers compilation of a Rust source into a WASM artifact, recording the toolchain version and binary digest.
    */
   export interface Params {
-    readonly binaryName: ActionParam.PrimitiveType<'string'>;
+    readonly artifactDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly compiledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly binarySizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly crateName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compileTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +125,13 @@ export namespace compileWasmArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly guestApiVersion?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isOptimized?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceLanguage: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rustToolchainVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace compileWasmArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a new WASM compilation event, updating the compiledAt timestamp and guest API version.
+     * Triggers compilation of a Rust source into a WASM artifact, recording the toolchain version and binary digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileWasmArtifact.Params,
@@ -132,29 +156,32 @@ export namespace compileWasmArtifact {
 }
 
 /**
- * Records a new WASM compilation event, updating the compiledAt timestamp and guest API version.
+ * Triggers compilation of a Rust source into a WASM artifact, recording the toolchain version and binary digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} binaryName
- * @param {ActionParam.PrimitiveType<"timestamp">} [compiledAt]
- * @param {ActionParam.PrimitiveType<"string">} crateName
+ * @param {ActionParam.PrimitiveType<"string">} artifactDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [binarySizeBytes]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} compileTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [guestApiVersion]
- * @param {ActionParam.PrimitiveType<"string">} sourceLanguage
+ * @param {ActionParam.PrimitiveType<"boolean">} [isOptimized]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} rustToolchainVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface compileWasmArtifact extends ActionDefinition<compileWasmArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileWasmArtifact';
-    description: 'Records a new WASM compilation event, updating the compiledAt timestamp and guest API version.';
+    description: 'Triggers compilation of a Rust source into a WASM artifact, recording the toolchain version and binary digest.';
     displayName: 'Compile WASM Artifact';
     modifiedEntities: {
       WasmArtifact: {

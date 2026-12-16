@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AppModule } from './AppModule.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +16,29 @@ import type {
 
 export namespace KotodamaArtifact {
   export type PropertyKeys =
-    | 'artifactPath'
-    | 'conceptCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'governanceEnabled'
     | 'governanceStatus'
-    | 'lastValidated'
-    | 'schemaVersion'
+    | 'isValidated'
+    | 'kotodamaVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'validationTimestamp';
 
-  export interface Links {
-    readonly governedModule: AppModule.ObjectSet;
-  }
+  export type Links = {};
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactPath'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly artifactPath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ConceptCount'
-     */
-    readonly conceptCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +66,33 @@ export namespace KotodamaArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'GovernanceEnabled'
-     */
-    readonly governanceEnabled: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastValidated'
+     *   display name: 'IsValidated'
      */
-    readonly lastValidated: $PropType['timestamp'] | undefined;
+    readonly isValidated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemaVersion'
+     *   display name: 'KotodamaVersion'
      */
-    readonly schemaVersion: $PropType['string'] | undefined;
+    readonly kotodamaVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +105,12 @@ export namespace KotodamaArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationTimestamp'
+     */
+    readonly validationTimestamp: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +141,7 @@ export interface KotodamaArtifact extends $ObjectTypeDefinition {
     strictProps: KotodamaArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotodamaArtifact';
-    description: 'A Kotodama governance specification (JSON-LD) that defines ontology constraints and invariants for an app module.';
+    description: 'A Kotodama S-form validation artifact used to enforce ontology governance rules and admission control for app modules.';
     displayName: 'Kotodama Artifact';
     icon: {
       type: 'blueprint';
@@ -146,14 +150,12 @@ export interface KotodamaArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {
-      governedModule: $ObjectMetadata.Link<AppModule, true>;
-    };
+    links: {};
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
@@ -161,15 +163,9 @@ export interface KotodamaArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactPath'
+       *   display name: 'CanonicalTargetId'
        */
-      artifactPath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ConceptCount'
-       */
-      conceptCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +193,33 @@ export interface KotodamaArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernanceEnabled'
-       */
-      governanceEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastValidated'
+       *   display name: 'IsValidated'
        */
-      lastValidated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemaVersion'
+       *   display name: 'KotodamaVersion'
        */
-      schemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      kotodamaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +232,12 @@ export interface KotodamaArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationTimestamp'
+       */
+      validationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.KotodamaArtifact';
     status: 'ACTIVE';

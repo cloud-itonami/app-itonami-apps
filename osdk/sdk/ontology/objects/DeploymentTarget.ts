@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AppModule } from './AppModule.js';
+import type { DesktopBundle } from './DesktopBundle.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,38 @@ import type {
 
 export namespace DeploymentTarget {
   export type PropertyKeys =
-    | 'cdnIdentifier'
+    | 'canonicalTargetId'
+    | 'capacityGb'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'healthCheckEnabled'
-    | 'provisionedAt'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'provisionTimestamp'
+    | 'repositoryAnchorId'
     | 'targetName'
-    | 'targetType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deployedModules: $SingleLinkAccessor<AppModule>;
+    readonly hostedDesktopBundles: DesktopBundle.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CdnIdentifier'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cdnIdentifier: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapacityGb'
+     */
+    readonly capacityGb: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +82,33 @@ export namespace DeploymentTarget {
     /**
      *   property status: active
      *
-     *   display name: 'HealthCheckEnabled'
+     *   display name: 'IsActive'
      */
-    readonly healthCheckEnabled: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvisionedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly provisionedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProvisionTimestamp'
+     */
+    readonly provisionTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TargetName'
      */
     readonly targetName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetType'
-     */
-    readonly targetType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
     strictProps: DeploymentTarget.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeploymentTarget';
-    description: 'A target environment or CDN endpoint where app modules are deployed for distribution.';
+    description: 'A provisioned deployment environment where Itonami app artifacts can be deployed and executed.';
     displayName: 'Deployment Target';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployedModules: $ObjectMetadata.Link<AppModule, false>;
+      hostedDesktopBundles: $ObjectMetadata.Link<DesktopBundle, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +175,15 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CdnIdentifier'
+       *   display name: 'CanonicalTargetId'
        */
-      cdnIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapacityGb'
+       */
+      capacityGb: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +217,33 @@ export interface DeploymentTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HealthCheckEnabled'
+       *   display name: 'IsActive'
        */
-      healthCheckEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvisionedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      provisionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProvisionTimestamp'
+       */
+      provisionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TargetName'
        */
       targetName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetType'
-       */
-      targetType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

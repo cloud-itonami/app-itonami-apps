@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-apps under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,45 +128,24 @@ export const objAppModule = defineObject({
   apiName: "AppModule",
   displayName: "App Module",
   pluralDisplayName: "App Modules",
-  description: "A deployable application module within the Itonami platform, such as the apps-CDN viewer or disk-cleaner utility.",
+  description: "A registered application module within the Itonami platform, representing a deployable unit of functionality.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     moduleName: str(),
-    language: str(),
-    buildSystem: str(),
-    hasTests: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSvelteFrontend = defineObject({
-  apiName: "SvelteFrontend",
-  displayName: "Svelte Frontend",
-  pluralDisplayName: "Svelte Frontends",
-  description: "A Svelte-based web frontend artifact with Vite bundling, Tailwind styling, and PostCSS processing.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    entryPoint: str(),
-    rootComponent: str(),
-    cssFramework: str(),
-    buildOutputDir: str(),
-    staticAssetsEnabled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    moduleVersion: str(),
+    registrationTimestamp: ts(),
+    isActive: bool(),
+    sourceRepository: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +155,51 @@ export const objWasmArtifact = defineObject({
   apiName: "WasmArtifact",
   displayName: "WASM Artifact",
   pluralDisplayName: "WASM Artifacts",
-  description: "A compiled WebAssembly binary produced from Rust source, used for performance-critical operations like disk scanning.",
+  description: "A compiled WebAssembly artifact produced by the Rust toolchain, used as the core compute layer for desktop and web applications.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    binaryName: str(),
-    sourceLanguage: str(),
-    crateName: str(),
-    guestApiVersion: str(),
-    compiledAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactDigest: str(),
+    compileTimestamp: ts(),
+    rustToolchainVersion: str(),
+    isOptimized: bool(),
+    binarySizeBytes: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSvelteFrontend = defineObject({
+  apiName: "SvelteFrontend",
+  displayName: "Svelte Frontend",
+  pluralDisplayName: "Svelte Frontends",
+  description: "A Svelte-based frontend application built with Vite, serving as the user interface layer for Itonami apps.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    frontendName: str(),
+    buildTimestamp: ts(),
+    viteVersion: str(),
+    isPromoted: bool(),
+    assetBundleDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,45 +209,24 @@ export const objDesktopBundle = defineObject({
   apiName: "DesktopBundle",
   displayName: "Desktop Bundle",
   pluralDisplayName: "Desktop Bundles",
-  description: "A packaged desktop application bundle (e.g., .app on macOS) containing WASM binaries, web assets, and host configuration.",
+  description: "An assembled desktop application bundle packaged for distribution, containing WASM artifacts, frontend assets, and host configuration.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     bundleName: str(),
-    platform: str(),
-    executablePath: str(),
-    resourceCount: int(),
-    builtAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotodamaArtifact = defineObject({
-  apiName: "KotodamaArtifact",
-  displayName: "Kotodama Artifact",
-  pluralDisplayName: "Kotodama Artifacts",
-  description: "A Kotodama governance specification (JSON-LD) that defines ontology constraints and invariants for an app module.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    artifactPath: str(),
-    schemaVersion: str(),
-    conceptCount: int(),
-    governanceEnabled: bool(),
-    lastValidated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    assemblyTimestamp: ts(),
+    targetPlatform: str(),
+    bundleSizeBytes: int(),
+    isSigned: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,61 +236,56 @@ export const objDeploymentTarget = defineObject({
   apiName: "DeploymentTarget",
   displayName: "Deployment Target",
   pluralDisplayName: "Deployment Targets",
-  description: "A target environment or CDN endpoint where app modules are deployed for distribution.",
+  description: "A provisioned deployment environment where Itonami app artifacts can be deployed and executed.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     targetName: str(),
-    targetType: str(),
-    cdnIdentifier: str(),
-    healthCheckEnabled: bool(),
-    provisionedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    provisionTimestamp: ts(),
+    capacityGb: dbl(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkFrontendOfModule = defineLink({
-  apiName: "frontendOfModule",
-  one: {
-    object: objSvelteFrontend,
-    metadata: {
-      apiName: "parentModule",
-      displayName: "parentModule",
-      pluralDisplayName: "parentModule",
-      visibility: "NORMAL",
-    },
+export const objKotodamaArtifact = defineObject({
+  apiName: "KotodamaArtifact",
+  displayName: "Kotodama Artifact",
+  pluralDisplayName: "Kotodama Artifacts",
+  description: "A Kotodama S-form validation artifact used to enforce ontology governance rules and admission control for app modules.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    validationTimestamp: ts(),
+    isValidated: bool(),
+    kotodamaVersion: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objAppModule,
-    metadata: {
-      apiName: "frontendVariants",
-      displayName: "frontendVariants",
-      pluralDisplayName: "frontendVariants",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkWasmSourceOfModule = defineLink({
-  apiName: "wasmSourceOfModule",
+export const linkAppModuleContainsWasmArtifact = defineLink({
+  apiName: "appModuleContainsWasmArtifact",
   one: {
-    object: objWasmArtifact,
-    metadata: {
-      apiName: "parentModule",
-      displayName: "parentModule",
-      pluralDisplayName: "parentModule",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objAppModule,
     metadata: {
       apiName: "wasmArtifacts",
@@ -267,108 +294,167 @@ export const linkWasmSourceOfModule = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkKotodamaGovernsModule = defineLink({
-  apiName: "kotodamaGovernsModule",
-  one: {
-    object: objKotodamaArtifact,
-    metadata: {
-      apiName: "governedModule",
-      displayName: "governedModule",
-      pluralDisplayName: "governedModule",
-      visibility: "NORMAL",
-    },
-  },
   toMany: {
-    object: objAppModule,
-    metadata: {
-      apiName: "governanceArtifacts",
-      displayName: "governanceArtifacts",
-      pluralDisplayName: "governanceArtifacts",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeployedToTarget = defineLink({
-  apiName: "deployedToTarget",
-  one: {
-    object: objAppModule,
-    metadata: {
-      apiName: "target",
-      displayName: "target",
-      pluralDisplayName: "target",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDeploymentTarget,
-    metadata: {
-      apiName: "deployedModules",
-      displayName: "deployedModules",
-      pluralDisplayName: "deployedModules",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkBundledInDesktop = defineLink({
-  apiName: "bundledInDesktop",
-  one: {
     object: objWasmArtifact,
     metadata: {
-      apiName: "desktopBundle",
-      displayName: "desktopBundle",
-      pluralDisplayName: "desktopBundle",
+      apiName: "parentModule",
+      displayName: "parentModule",
+      pluralDisplayName: "parentModule",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAppModuleContainsSvelteFrontend = defineLink({
+  apiName: "appModuleContainsSvelteFrontend",
+  one: {
+    object: objAppModule,
+    metadata: {
+      apiName: "svelteFrontends",
+      displayName: "svelteFrontends",
+      pluralDisplayName: "svelteFrontends",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSvelteFrontend,
+    metadata: {
+      apiName: "parentModule",
+      displayName: "parentModule",
+      pluralDisplayName: "parentModule",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDesktopBundleAssemblesWasmArtifact = defineLink({
+  apiName: "desktopBundleAssemblesWasmArtifact",
+  one: {
+    object: objDesktopBundle,
+    metadata: {
+      apiName: "assembledWasmArtifacts",
+      displayName: "assembledWasmArtifacts",
+      pluralDisplayName: "assembledWasmArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWasmArtifact,
+    metadata: {
+      apiName: "parentBundle",
+      displayName: "parentBundle",
+      pluralDisplayName: "parentBundle",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDesktopBundleAssemblesSvelteFrontend = defineLink({
+  apiName: "desktopBundleAssemblesSvelteFrontend",
+  one: {
+    object: objDesktopBundle,
+    metadata: {
+      apiName: "assembledSvelteFrontends",
+      displayName: "assembledSvelteFrontends",
+      pluralDisplayName: "assembledSvelteFrontends",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSvelteFrontend,
+    metadata: {
+      apiName: "parentBundle",
+      displayName: "parentBundle",
+      pluralDisplayName: "parentBundle",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDeploymentTargetHostsDesktopBundle = defineLink({
+  apiName: "deploymentTargetHostsDesktopBundle",
+  one: {
+    object: objDeploymentTarget,
+    metadata: {
+      apiName: "hostedDesktopBundles",
+      displayName: "hostedDesktopBundles",
+      pluralDisplayName: "hostedDesktopBundles",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDesktopBundle,
     metadata: {
-      apiName: "bundledArtifacts",
-      displayName: "bundledArtifacts",
-      pluralDisplayName: "bundledArtifacts",
+      apiName: "parentTarget",
+      displayName: "parentTarget",
+      pluralDisplayName: "parentTarget",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiAppsOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiAppsOntologyGovernedRecords",
+      displayName: "itonamiAppsOntologyGovernedRecords",
+      pluralDisplayName: "itonamiAppsOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAppModule,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiAppsOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiAppsOntologyDomainItems",
+      displayName: "itonamiAppsOntologyDomainItems",
+      pluralDisplayName: "itonamiAppsOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAppModule,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterAppModule = defineCreateObjectAction({
   objectType: objAppModule,
   apiName: "register-app-module",
   displayName: "Register App Module",
-  description: "Registers a new application module in the Itonami platform ontology with language and build system metadata.",
+  description: "Registers a new application module in the Itonami platform ontology, establishing its identity and initial state.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     moduleName: reqStr(),
-    language: reqStr(),
-    buildSystem: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPromoteSvelteFrontend = defineCreateObjectAction({
-  objectType: objSvelteFrontend,
-  apiName: "promote-svelte-frontend",
-  displayName: "Promote Svelte Frontend",
-  description: "Promotes a Svelte frontend artifact to active status and links it to its parent app module.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    entryPoint: reqStr(),
-    rootComponent: reqStr(),
-    cssFramework: reqStr(),
+    moduleVersion: reqStr(),
+    registrationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,13 +467,32 @@ export const actionCompileWasmArtifact = defineCreateObjectAction({
   objectType: objWasmArtifact,
   apiName: "compile-wasm-artifact",
   displayName: "Compile WASM Artifact",
-  description: "Records a new WASM compilation event, updating the compiledAt timestamp and guest API version.",
+  description: "Triggers compilation of a Rust source into a WASM artifact, recording the toolchain version and binary digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    binaryName: reqStr(),
-    sourceLanguage: reqStr(),
-    crateName: reqStr(),
+    artifactDigest: reqStr(),
+    compileTimestamp: reqTs(),
+    rustToolchainVersion: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPromoteSvelteFrontend = defineCreateObjectAction({
+  objectType: objSvelteFrontend,
+  apiName: "promote-svelte-frontend",
+  displayName: "Promote Svelte Frontend",
+  description: "Promotes a Svelte frontend build to production status, enabling it for deployment through desktop bundles.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    frontendName: reqStr(),
+    buildTimestamp: reqTs(),
+    viteVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,32 +505,13 @@ export const actionAssembleDesktopBundle = defineCreateObjectAction({
   objectType: objDesktopBundle,
   apiName: "assemble-desktop-bundle",
   displayName: "Assemble Desktop Bundle",
-  description: "Creates a desktop application bundle by packaging WASM artifacts, web assets, and host configuration.",
+  description: "Assembles a desktop application bundle by combining WASM artifacts, frontend assets, and host configuration.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     bundleName: reqStr(),
-    platform: reqStr(),
-    executablePath: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateKotodamaArtifact = defineCreateObjectAction({
-  objectType: objKotodamaArtifact,
-  apiName: "validate-kotodama-artifact",
-  displayName: "Validate Kotodama Artifact",
-  description: "Runs Kotodama S-form validation against the artifact and updates the lastValidated timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    artifactPath: reqStr(),
-    schemaVersion: reqStr(),
-    conceptCount: reqInt(),
+    assemblyTimestamp: reqTs(),
+    targetPlatform: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +524,32 @@ export const actionProvisionDeploymentTarget = defineCreateObjectAction({
   objectType: objDeploymentTarget,
   apiName: "provision-deployment-target",
   displayName: "Provision Deployment Target",
-  description: "Provisions a new deployment target (CDN or desktop) and enables health monitoring if applicable.",
+  description: "Provisions a new deployment target environment with specified capacity and egress policy settings.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     targetName: reqStr(),
-    targetType: reqStr(),
-    cdnIdentifier: reqStr(),
+    provisionTimestamp: reqTs(),
+    capacityGb: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateKotodamaArtifact = defineCreateObjectAction({
+  objectType: objKotodamaArtifact,
+  apiName: "validate-kotodama-artifact",
+  displayName: "Validate Kotodama Artifact",
+  description: "Runs Kotodama S-form validation against an artifact, producing a validation digest for admission control.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    validationTimestamp: reqTs(),
+    isValidated: reqBool(),
+    kotodamaVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

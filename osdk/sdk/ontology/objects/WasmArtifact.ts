@@ -18,43 +18,52 @@ import type {
 
 export namespace WasmArtifact {
   export type PropertyKeys =
-    | 'binaryName'
-    | 'compiledAt'
-    | 'crateName'
+    | 'artifactDigest'
+    | 'binarySizeBytes'
+    | 'canonicalTargetId'
+    | 'compileTimestamp'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'guestApiVersion'
-    | 'sourceLanguage'
+    | 'isOptimized'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rustToolchainVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly desktopBundle: DesktopBundle.ObjectSet;
-    readonly parentModule: AppModule.ObjectSet;
+    readonly parentBundle: $SingleLinkAccessor<DesktopBundle>;
+    readonly parentModule: $SingleLinkAccessor<AppModule>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BinaryName'
+     *   display name: 'ArtifactDigest'
      */
-    readonly binaryName: $PropType['string'] | undefined;
+    readonly artifactDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CompiledAt'
+     *   display name: 'BinarySizeBytes'
      */
-    readonly compiledAt: $PropType['timestamp'] | undefined;
+    readonly binarySizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CrateName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly crateName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompileTimestamp'
+     */
+    readonly compileTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +97,27 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'GuestApiVersion'
+     *   display name: 'IsOptimized'
      */
-    readonly guestApiVersion: $PropType['string'] | undefined;
+    readonly isOptimized: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceLanguage'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceLanguage: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RustToolchainVersion'
+     */
+    readonly rustToolchainVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     strictProps: WasmArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmArtifact';
-    description: 'A compiled WebAssembly binary produced from Rust source, used for performance-critical operations like disk scanning.';
+    description: 'A compiled WebAssembly artifact produced by the Rust toolchain, used as the core compute layer for desktop and web applications.';
     displayName: 'WASM Artifact';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      desktopBundle: $ObjectMetadata.Link<DesktopBundle, true>;
-      parentModule: $ObjectMetadata.Link<AppModule, true>;
+      parentBundle: $ObjectMetadata.Link<DesktopBundle, false>;
+      parentModule: $ObjectMetadata.Link<AppModule, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,21 +185,27 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BinaryName'
+       *   display name: 'ArtifactDigest'
        */
-      binaryName: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CompiledAt'
+       *   display name: 'BinarySizeBytes'
        */
-      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      binarySizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CrateName'
+       *   display name: 'CanonicalTargetId'
        */
-      crateName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompileTimestamp'
+       */
+      compileTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +239,27 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GuestApiVersion'
+       *   display name: 'IsOptimized'
        */
-      guestApiVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      isOptimized: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceLanguage'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceLanguage: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RustToolchainVersion'
+       */
+      rustToolchainVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
