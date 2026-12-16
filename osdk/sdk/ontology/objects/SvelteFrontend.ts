@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AppModule } from './AppModule.js';
+import type { DesktopBundle } from './DesktopBundle.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +18,52 @@ import type {
 
 export namespace SvelteFrontend {
   export type PropertyKeys =
-    | 'buildOutputDir'
+    | 'assetBundleDigest'
+    | 'buildTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cssFramework'
     | 'egressPermitted'
     | 'entityId'
-    | 'entryPoint'
     | 'executionMode'
+    | 'frontendName'
     | 'governanceStatus'
-    | 'rootComponent'
-    | 'staticAssetsEnabled'
+    | 'isPromoted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'viteVersion';
 
   export interface Links {
-    readonly parentModule: AppModule.ObjectSet;
+    readonly parentBundle: $SingleLinkAccessor<DesktopBundle>;
+    readonly parentModule: $SingleLinkAccessor<AppModule>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildOutputDir'
+     *   display name: 'AssetBundleDigest'
      */
-    readonly buildOutputDir: $PropType['string'] | undefined;
+    readonly assetBundleDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuildTimestamp'
+     */
+    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CssFramework'
-     */
-    readonly cssFramework: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +79,15 @@ export namespace SvelteFrontend {
     /**
      *   property status: active
      *
-     *   display name: 'EntryPoint'
-     */
-    readonly entryPoint: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FrontendName'
+     */
+    readonly frontendName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +97,21 @@ export namespace SvelteFrontend {
     /**
      *   property status: active
      *
-     *   display name: 'RootComponent'
+     *   display name: 'IsPromoted'
      */
-    readonly rootComponent: $PropType['string'] | undefined;
+    readonly isPromoted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StaticAssetsEnabled'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly staticAssetsEnabled: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +124,12 @@ export namespace SvelteFrontend {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ViteVersion'
+     */
+    readonly viteVersion: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +160,7 @@ export interface SvelteFrontend extends $ObjectTypeDefinition {
     strictProps: SvelteFrontend.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SvelteFrontend';
-    description: 'A Svelte-based web frontend artifact with Vite bundling, Tailwind styling, and PostCSS processing.';
+    description: 'A Svelte-based frontend application built with Vite, serving as the user interface layer for Itonami apps.';
     displayName: 'Svelte Frontend';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface SvelteFrontend extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentModule: $ObjectMetadata.Link<AppModule, true>;
+      parentBundle: $ObjectMetadata.Link<DesktopBundle, false>;
+      parentModule: $ObjectMetadata.Link<AppModule, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,21 +185,27 @@ export interface SvelteFrontend extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildOutputDir'
+       *   display name: 'AssetBundleDigest'
        */
-      buildOutputDir: $PropertyDef<'string', 'nullable', 'single'>;
+      assetBundleDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuildTimestamp'
+       */
+      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CssFramework'
-       */
-      cssFramework: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +221,15 @@ export interface SvelteFrontend extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryPoint'
-       */
-      entryPoint: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FrontendName'
+       */
+      frontendName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +239,21 @@ export interface SvelteFrontend extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RootComponent'
+       *   display name: 'IsPromoted'
        */
-      rootComponent: $PropertyDef<'string', 'nullable', 'single'>;
+      isPromoted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StaticAssetsEnabled'
+       *   display name: 'OntologyVerificationState'
        */
-      staticAssetsEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +266,12 @@ export interface SvelteFrontend extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ViteVersion'
+       */
+      viteVersion: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SvelteFrontend';
     status: 'ACTIVE';

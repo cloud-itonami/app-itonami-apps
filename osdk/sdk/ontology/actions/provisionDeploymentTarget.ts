@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace provisionDeploymentTarget {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cdnIdentifier: {
-      displayName: 'CdnIdentifier';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capacityGb: {
+      displayName: 'CapacityGb';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,26 +53,32 @@ export namespace provisionDeploymentTarget {
       nullable: false;
       type: 'string';
     };
-    healthCheckEnabled: {
-      displayName: 'HealthCheckEnabled';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    provisionedAt: {
-      displayName: 'ProvisionedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    provisionTimestamp: {
+      displayName: 'ProvisionTimestamp';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     targetName: {
       displayName: 'TargetName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    targetType: {
-      displayName: 'TargetType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +98,12 @@ export namespace provisionDeploymentTarget {
   };
 
   /**
-   * Provisions a new deployment target (CDN or desktop) and enables health monitoring if applicable.
+   * Provisions a new deployment target environment with specified capacity and egress policy settings.
    */
   export interface Params {
-    readonly cdnIdentifier: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capacityGb: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +115,15 @@ export namespace provisionDeploymentTarget {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly healthCheckEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly provisionedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly provisionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly targetName: ActionParam.PrimitiveType<'string'>;
-
-    readonly targetType: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace provisionDeploymentTarget {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Provisions a new deployment target (CDN or desktop) and enables health monitoring if applicable.
+     * Provisions a new deployment target environment with specified capacity and egress policy settings.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: provisionDeploymentTarget.Params,
@@ -132,29 +148,31 @@ export namespace provisionDeploymentTarget {
 }
 
 /**
- * Provisions a new deployment target (CDN or desktop) and enables health monitoring if applicable.
+ * Provisions a new deployment target environment with specified capacity and egress policy settings.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} cdnIdentifier
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} capacityGb
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [healthCheckEnabled]
- * @param {ActionParam.PrimitiveType<"timestamp">} [provisionedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} provisionTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} targetName
- * @param {ActionParam.PrimitiveType<"string">} targetType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface provisionDeploymentTarget extends ActionDefinition<provisionDeploymentTarget.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'provisionDeploymentTarget';
-    description: 'Provisions a new deployment target (CDN or desktop) and enables health monitoring if applicable.';
+    description: 'Provisions a new deployment target environment with specified capacity and egress policy settings.';
     displayName: 'Provision Deployment Target';
     modifiedEntities: {
       DeploymentTarget: {

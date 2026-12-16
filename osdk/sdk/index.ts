@@ -15,7 +15,9 @@ export {
   AppModule,
   DeploymentTarget,
   DesktopBundle,
+  RepositoryAnchor,
   KotodamaArtifact,
+  SekaiShushuDomain,
   SvelteFrontend,
   WasmArtifact,
 } from './ontology/objects.js';

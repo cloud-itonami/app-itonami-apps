@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WasmArtifact } from './WasmArtifact.js';
+import type { SvelteFrontend } from './SvelteFrontend.js';
+import type { DeploymentTarget } from './DeploymentTarget.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +19,53 @@ import type {
 
 export namespace DesktopBundle {
   export type PropertyKeys =
-    | 'builtAt'
+    | 'assemblyTimestamp'
     | 'bundleName'
+    | 'bundleSizeBytes'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'executablePath'
     | 'executionMode'
     | 'governanceStatus'
-    | 'platform'
-    | 'resourceCount'
+    | 'isSigned'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetPlatform'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly bundledArtifacts: $SingleLinkAccessor<WasmArtifact>;
+    readonly assembledSvelteFrontends: SvelteFrontend.ObjectSet;
+    readonly assembledWasmArtifacts: WasmArtifact.ObjectSet;
+    readonly parentTarget: $SingleLinkAccessor<DeploymentTarget>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuiltAt'
+     *   display name: 'AssemblyTimestamp'
      */
-    readonly builtAt: $PropType['timestamp'] | undefined;
+    readonly assemblyTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'BundleName'
      */
     readonly bundleName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BundleSizeBytes'
+     */
+    readonly bundleSizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,12 +87,6 @@ export namespace DesktopBundle {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutablePath'
-     */
-    readonly executablePath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -86,15 +99,27 @@ export namespace DesktopBundle {
     /**
      *   property status: active
      *
-     *   display name: 'Platform'
+     *   display name: 'IsSigned'
      */
-    readonly platform: $PropType['string'] | undefined;
+    readonly isSigned: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResourceCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resourceCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetPlatform'
+     */
+    readonly targetPlatform: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +162,7 @@ export interface DesktopBundle extends $ObjectTypeDefinition {
     strictProps: DesktopBundle.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DesktopBundle';
-    description: 'A packaged desktop application bundle (e.g., .app on macOS) containing WASM binaries, web assets, and host configuration.';
+    description: 'An assembled desktop application bundle packaged for distribution, containing WASM artifacts, frontend assets, and host configuration.';
     displayName: 'Desktop Bundle';
     icon: {
       type: 'blueprint';
@@ -146,13 +171,15 @@ export interface DesktopBundle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bundledArtifacts: $ObjectMetadata.Link<WasmArtifact, false>;
+      assembledSvelteFrontends: $ObjectMetadata.Link<SvelteFrontend, true>;
+      assembledWasmArtifacts: $ObjectMetadata.Link<WasmArtifact, true>;
+      parentTarget: $ObjectMetadata.Link<DeploymentTarget, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +188,27 @@ export interface DesktopBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuiltAt'
+       *   display name: 'AssemblyTimestamp'
        */
-      builtAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      assemblyTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'BundleName'
        */
       bundleName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BundleSizeBytes'
+       */
+      bundleSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +230,6 @@ export interface DesktopBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutablePath'
-       */
-      executablePath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,15 +242,27 @@ export interface DesktopBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Platform'
+       *   display name: 'IsSigned'
        */
-      platform: $PropertyDef<'string', 'nullable', 'single'>;
+      isSigned: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResourceCount'
+       *   display name: 'OntologyVerificationState'
        */
-      resourceCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetPlatform'
+       */
+      targetPlatform: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
